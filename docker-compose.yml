@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: stock_drop_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: stock_drop_scanner
+      POSTGRES_USER: stockuser
+      POSTGRES_PASSWORD: stockpassword
+    ports:
+      - "5433:5432"
+    volumes:
+      - stock_drop_postgres_data:/var/lib/postgresql/data
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: stock-drop-scanner:dev
+    container_name: stock_drop_app
+    restart: unless-stopped
+    depends_on:
+      - postgres
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "postgresql://stockuser:stockpassword@postgres:5432/stock_drop_scanner"
+    command: node server.js
+
+volumes:
+  stock_drop_postgres_data:
